@@ -1,0 +1,429 @@
+.journey {
+  --ink: #4a2a20;
+  --ink-soft: #7a5236;
+  --parchment: #ecc999;
+  --bubble: #f6e3c0;
+  --bubble-edge: #b5834a;
+  --gold: #f2b632;
+  /* Height of one half: a full screen, but never squashed below the artwork's 1366:768 shape */
+  --half: max(100svh, 56.25vw, 480px);
+  color: var(--ink);
+  background: var(--parchment);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+/* Extra scroll while the sticky map holds still, so the ship can sail the top loop */
+.journey::after {
+  content: "";
+  display: block;
+  height: 80svh;
+}
+
+/* Equal rows matter: the trail's viewBox assumes both halves are the same height */
+.map {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-auto-rows: minmax(var(--half), 1fr);
+  overflow: clip;
+}
+.half {
+  position: relative;
+}
+
+/* Both crops are pinned to the seam, so the paper lines up where the halves meet */
+.parchment {
+  object-fit: cover;
+}
+.top .parchment {
+  object-position: center bottom;
+}
+.bottom .parchment {
+  object-position: center top;
+}
+
+/* ---------- artwork: --x / --y is the centre, --w the width ---------- */
+.art {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: auto;
+  max-width: none;
+  translate: -50% -50%;
+}
+.palm {
+  --x: 49.2%;
+  --y: 13%;
+  --w: 7.3vw;
+}
+.compass {
+  --x: 87.3%;
+  --y: 22.3%;
+  --w: 14.6vw;
+}
+.shark {
+  --x: 87.4%;
+  --y: 76.8%;
+  --w: 9.4vw;
+}
+.bottle {
+  --x: 9.7%;
+  --y: 87.3%;
+  --w: 8.8vw;
+}
+.waveA {
+  --x: 1%;
+  --y: 83.5%;
+  --w: 5.6vw;
+}
+.waveB {
+  --x: 98.7%;
+  --y: 70.3%;
+  --w: 5.6vw;
+}
+.waveC {
+  --x: 95%;
+  --y: 92%;
+  --w: 5.6vw;
+}
+.swords {
+  --x: 90.5%;
+  --y: 16.6%;
+  --w: 7.5vw;
+}
+.kraken {
+  --x: 86.3%;
+  --y: 71.4%;
+  --w: 17vw;
+}
+.waveD {
+  --x: 74.7%;
+  --y: 87%;
+  --w: 5.6vw;
+}
+.waveE {
+  --x: 96.4%;
+  --y: 93.9%;
+  --w: 5.6vw;
+}
+
+/* ---------- stacking: trail and markers 1, ship 2, cards 3 ---------- */
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.portrait {
+  display: none;
+}
+.trail mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 24;
+}
+.ghost,
+.dots {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 12;
+  vector-effect: non-scaling-stroke;
+}
+.ghost {
+  stroke-opacity: 0.12;
+}
+
+.ship {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 88px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ship svg {
+  display: block;
+  width: 100%;
+}
+
+.marker {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle, var(--ink) 4.5px, var(--parchment) 5px);
+  transition:
+    border-color 0.4s,
+    box-shadow 0.6s,
+    scale 0.3s;
+}
+.marker:hover {
+  scale: 1.08;
+}
+.marker:focus-visible,
+.chevron:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+/* percentages of the whole map: stop x / viewBox width, stop y / viewBox height */
+.marker[data-marker="about"] {
+  --x: 10.25%;
+  --y: 21.81%;
+}
+.marker[data-marker="tracks"] {
+  --x: 71.01%;
+  --y: 63.48%;
+}
+.journey[data-reached~="about"] .marker[data-marker="about"],
+.journey[data-reached~="tracks"] .marker[data-marker="tracks"] {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 4px rgb(242 182 50 / 0.22),
+    0 0 18px rgb(242 182 50 / 0.55);
+}
+
+/* ---------- cards ---------- */
+.bubble {
+  background: var(--bubble);
+  border: 3px solid var(--bubble-edge);
+  border-radius: clamp(24px, 2.6vw, 48px);
+}
+.card {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.85;
+  transition:
+    opacity 0.35s,
+    scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
+    visibility 0.35s;
+}
+.journey[data-reached~="about"] [data-stop="about"] .card,
+.journey[data-reached~="tracks"] [data-stop="tracks"] .card {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+}
+
+/* In normal flow, so longer copy makes the halves grow instead of overflowing */
+.about {
+  width: 57.6%;
+  margin: calc(var(--half) * 0.36) auto 24px;
+  min-height: calc(var(--half) * 0.348);
+}
+.tracks {
+  width: 44%;
+  margin: calc(var(--half) * 0.07) 0 24px 3%;
+  height: calc(var(--half) * 0.57);
+} /* 3% + 44%/2 = centre of the left half */
+
+.card h2 {
+  font:
+    400 clamp(1.9rem, 4vw, 5rem)/1.15 var(--font-pirata),
+    serif;
+  margin-bottom: 0.15em;
+}
+.about p {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  padding: 1.6vw 3vw;
+  font-size: clamp(0.95rem, 1.5vw, 2rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.picker {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(0.4rem, 1.2vw, 1.5rem);
+}
+.chevron {
+  flex: none;
+  width: clamp(44px, 5vw, 96px);
+  aspect-ratio: 1;
+  padding: clamp(8px, 0.9vw, 18px);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.chevron:hover {
+  background: rgb(74 42 32 / 0.12);
+}
+.chevron svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trackWindow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.track {
+  animation: slide 0.3s ease-out;
+}
+.track[data-step="1"] {
+  --from: 24px;
+}
+.track[data-step="-1"] {
+  --from: -24px;
+}
+.track b {
+  display: block;
+  font:
+    400 clamp(1.9rem, 4.4vw, 5.5rem)/1.2 var(--font-pirata),
+    serif;
+}
+.track small {
+  font-size: clamp(0.95rem, 1.6vw, 2rem);
+  color: var(--ink-soft);
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+
+/* ---------- phones and portrait tablets (keep in sync with PORTRAIT_QUERY) ---------- */
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  .journey {
+    --half: max(100svh, 640px);
+  }
+  .landscape {
+    display: none;
+  }
+  .portrait {
+    display: block;
+  }
+  .trail mask path {
+    stroke-width: 16;
+  }
+
+  .marker[data-marker="about"] {
+    --x: 15.38%;
+    --y: 14.81%;
+  }
+  .marker[data-marker="tracks"] {
+    --x: 82.05%;
+    --y: 57.11%;
+  }
+
+  .about,
+  .tracks {
+    width: min(90%, 640px);
+    margin-inline: auto;
+  }
+  .about {
+    margin-top: calc(var(--half) * 0.296 + 32px);
+    min-height: 0;
+  }
+  .about p {
+    padding: 1.2rem;
+  }
+  .tracks {
+    margin-top: calc(var(--half) * 0.142 + 32px);
+    height: clamp(220px, calc(var(--half) * 0.32), 420px);
+  }
+  .card h2 {
+    font-size: clamp(1.9rem, 6vw, 3rem);
+  }
+  .about p,
+  .track small {
+    font-size: clamp(0.95rem, 2.4vw, 1.4rem);
+  }
+  .track b {
+    font-size: clamp(1.9rem, 7vw, 3.5rem);
+  }
+
+  .palm {
+    --x: 34%;
+    --y: 9%;
+    --w: 17vw;
+  }
+  .compass {
+    --x: 77%;
+    --y: 27%;
+    --w: min(25vw, 120px);
+  }
+  .shark {
+    --x: 80%;
+    --y: 75%;
+    --w: 21vw;
+  }
+  .bottle {
+    --x: 17%;
+    --y: 85%;
+    --w: 20vw;
+  }
+  .swords {
+    --x: 22%;
+    --y: 9%;
+    --w: 18vw;
+  }
+  .kraken {
+    --x: 72%;
+    --y: 76%;
+    --w: 44vw;
+  }
+  .waveA,
+  .waveB,
+  .waveC,
+  .waveD,
+  .waveE {
+    --w: 14vw;
+  }
+  .waveD {
+    --x: 16%;
+    --y: 72%;
+  }
+  .waveE {
+    --x: 84%;
+    --y: 94%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey::after,
+  .ship {
+    display: none;
+  }
+  .card,
+  .marker,
+  .track {
+    transition: none;
+    animation: none;
+  }
+}
+@media (scripting: none) {
+  .journey::after {
+    display: none;
+  }
+  .journey .card {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+  }
+}
